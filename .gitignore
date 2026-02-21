@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.env
+
+# Data — don't push 500MB of MONAI
+sample_repo/
+
+# Database
+*.db
+
