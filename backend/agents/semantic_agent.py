@@ -8,9 +8,15 @@ Query: "find JWT authentication functions"
 """
 
 import sys
-sys.path.insert(0, "/Users/khushangzaveri/Desktop/devagent/devcode")
+from pathlib import Path
 
-from backend.embeddings.qwen_embedder import embed_text
+# Project root (devcode/) so "from backend.xxx" works from any clone path
+_root = Path(__file__).resolve().parent.parent.parent
+if str(_root) not in sys.path:
+    sys.path.insert(0, str(_root))
+
+# Switched from qwen_embedder to OpenAI embedder (embedder.py)
+from backend.embeddings.embedder import embed_text
 from backend.storage.qdrant_store import search
 
 

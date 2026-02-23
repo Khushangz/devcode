@@ -9,7 +9,12 @@ Collection naming: each repo gets its own collection
 """
 
 import sys
-sys.path.insert(0, "/Users/khushangzaveri/Desktop/devagent/devcode")
+from pathlib import Path
+
+# Project root (devcode/) so "from backend.xxx" works from any clone path
+_root = Path(__file__).resolve().parent.parent.parent
+if str(_root) not in sys.path:
+    sys.path.insert(0, str(_root))
 
 import os
 from qdrant_client import QdrantClient
@@ -24,7 +29,8 @@ from qdrant_client.models import (
 from backend.chunker.tree_sitter_parser import Chunk
 
 QDRANT_URL = os.getenv("QDRANT_URL", "http://localhost:6333")
-VECTOR_DIM =1024  # nomic-embed-text produces 768-dim vectors
+# Changed from 768/1024: OpenAI text-embedding-3-small produces 1536-dim vectors
+VECTOR_DIM = 1536
 
 client = QdrantClient(url=QDRANT_URL)
 
@@ -37,17 +43,21 @@ def repo_to_collection(repo: str) -> str:
     return repo.replace("/", "__").replace("-", "_")
 
 
-def create_collection(repo: str):
+def create_collection(repo: str, force: bool = False):
     """
     Create a Qdrant collection for a repo if it doesn't exist.
-    Each collection stores vectors of dimension 768 using cosine similarity.
+    Each collection stores vectors of dimension 1536 (OpenAI text-embedding-3-small) using cosine similarity.
     """
     collection_name = repo_to_collection(repo)
 
     existing = [c.name for c in client.get_collections().collections]
     if collection_name in existing:
-        print(f"  Collection '{collection_name}' already exists, skipping.")
-        return
+        if force:
+            client.delete_collection(collection_name)
+            print(f"  Deleted existing collection '{collection_name}' and creating a new one")
+        else:
+            print(f"  Collection '{collection_name}' already exists, skipping. Use force=True to delete and create a new one.")
+            return False
 
     client.create_collection(
         collection_name=collection_name,
@@ -65,7 +75,7 @@ def store_chunks(repo: str, chunk_vector_pairs: list[tuple[Chunk, list[float]]])
 
     Each point in Qdrant has:
       - id: integer index
-      - vector: 768-dim float list
+      - vector: 1536-dim float list (OpenAI text-embedding-3-small)
       - payload: all chunk metadata (file, name, type, content, etc.)
     """
     collection_name = repo_to_collection(repo)
@@ -127,7 +137,8 @@ def search(repo: str, query_vector: list[float], top_k: int = 5) -> list[dict]:
 
 if __name__ == "__main__":
     from backend.chunker.tree_sitter_parser import parse_python_file
-    from backend.embeddings.qwen_embedder import embed_chunks, embed_text
+    # Switched from qwen_embedder to OpenAI embedder (embedder.py)
+    from backend.embeddings.embedder import embed_chunks, embed_text
 
     repo = "monai/networks"
     test_file = "sample_repo/monai/networks/nets/unet.py"

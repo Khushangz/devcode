@@ -47,9 +47,9 @@ repo_fetcher.py        — fetch file tree via GitHub API (one call, no cloning)
     ↓
 tree_sitter_parser.py  — extract functions, classes, methods via AST
     ↓
-qwen_embedder.py       — embed chunks via nomic-embed-text (local, Ollama)
+embedder.py            — embed chunks via OpenAI text-embedding-3-small (batch)
     ↓
-qdrant_store.py        — store 768-dim vectors in Qdrant
+qdrant_store.py        — store 1536-dim vectors in Qdrant
 postgres_store.py      — store repo metadata in PostgreSQL
     ↓
 semantic_agent.py      — cosine similarity search on query embedding
@@ -78,7 +78,7 @@ User Query → Intent Classifier
 | Layer | Technology |
 |-------|-----------|
 | AST Parsing | Tree-sitter 0.23 |
-| Embeddings | nomic-embed-text via Ollama (local) |
+| Embeddings | OpenAI text-embedding-3-small (batch); optional local: qwen_embedder + Ollama |
 | Vector DB | Qdrant (Docker) |
 | Relational DB | PostgreSQL |
 | Agent Orchestration | LangGraph |
@@ -86,7 +86,7 @@ User Query → Intent Classifier
 | API | FastAPI + uvicorn |
 | Frontend | Next.js 15 + TypeScript + Tailwind |
 
-**Fully local.** No data leaves your machine. No API keys required for core functionality.
+**Default:** OpenAI embeddings (requires `OPENAI_API_KEY`). For fully local embeddings, use `qwen_embedder.py` with Ollama (see .env).
 
 ---
 
@@ -111,8 +111,7 @@ python -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 
-# Pull embedding + LLM models
-ollama pull nomic-embed-text
+# Pull LLM for explanations (optional; for local embedder use qwen_embedder + ollama pull nomic-embed-text)
 ollama pull mistral
 
 # Start Qdrant
@@ -130,8 +129,9 @@ cp .env.example .env
 ```
 
 ```env
+OPENAI_API_KEY=your_openai_key_here   # required for embedder.py (text-embedding-3-small)
+EMBEDDING_MODEL=text-embedding-3-small
 OLLAMA_BASE_URL=http://localhost:11434
-EMBEDDING_MODEL=nomic-embed-text
 EXPLAIN_MODEL=mistral
 DATABASE_URL=postgresql://your_username@localhost:5432/devcode
 QDRANT_URL=http://localhost:6333
