@@ -75,7 +75,7 @@ if __name__ == "__main__":
     from backend.chunker.tree_sitter_parser import parse_python_file
 
     # Parse one file
-    test_file = "sample_repo/monai/networks/nets/unet.py"
+    test_file = "/Users/khushangzaveri/Desktop/devagent/devcode/sample_repo/generative_models/tests/test_diffusion_inferer.py"
     content = open(test_file).read()
     chunks = parse_python_file(test_file, content)
 
@@ -83,7 +83,7 @@ if __name__ == "__main__":
     print(f"Model: {EMBEDDING_MODEL}\n")
 
     # Embed just the first 3 to test
-    for chunk in chunks[:3]:
+    for chunk in chunks:
         vector = embed_chunk(chunk)
         print(f"  {chunk.name:30} → vector dim: {len(vector)}, first 3 values: {vector[:3]}")
 

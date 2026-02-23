@@ -24,7 +24,7 @@ from qdrant_client.models import (
 from backend.chunker.tree_sitter_parser import Chunk
 
 QDRANT_URL = os.getenv("QDRANT_URL", "http://localhost:6333")
-VECTOR_DIM = 768  # nomic-embed-text produces 768-dim vectors
+VECTOR_DIM =1024  # nomic-embed-text produces 768-dim vectors
 
 client = QdrantClient(url=QDRANT_URL)
 
