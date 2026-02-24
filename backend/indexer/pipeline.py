@@ -11,13 +11,19 @@ One job: index a repo end to end.
 """
 
 import sys
-sys.path.insert(0, "/Users/khushangzaveri/Desktop/devagent/devcode")
+from pathlib import Path
+
+# Project root (devcode/) so "from backend.xxx" works from any clone path
+_root = Path(__file__).resolve().parent.parent.parent
+if str(_root) not in sys.path:
+    sys.path.insert(0, str(_root))
 
 import os
 from pathlib import Path
 
 from backend.chunker.tree_sitter_parser import parse_python_file, Chunk
-from backend.embeddings.qwen_embedder import embed_chunks
+# Switched from qwen_embedder to OpenAI embedder (embedder.py)
+from backend.embeddings.embedder import embed_chunks
 from backend.storage.qdrant_store import create_collection, store_chunks
 from backend.storage.postgres_store import init_db, upsert_repo, is_indexed
 
@@ -83,7 +89,7 @@ def index_repo(repo: str, repo_path: str, force: bool = False):
 
     # Step 4: Store in Qdrant
     print(f"Step 4: Storing in Qdrant...")
-    create_collection(repo)
+    create_collection(repo = repo, force = force)
     store_chunks(repo, pairs)
 
     # Step 5: Record in Postgres
@@ -105,7 +111,7 @@ if __name__ == "__main__":
     init_db()
 
     index_repo(
-        repo="monai/networks",
-        repo_path="sample_repo/monai/networks",
+        repo="monai/generative",
+        repo_path="sample_repo/GenerativeModels-main",
         force=True  # re-index even if exists
     )

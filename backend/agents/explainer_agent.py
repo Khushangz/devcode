@@ -7,7 +7,12 @@ Uses Mistral via Ollama (local, free, no API key needed).
 """
 
 import sys
-sys.path.insert(0, "/Users/khushangzaveri/Desktop/devagent/devcode")
+from pathlib import Path
+
+# Project root (devcode/) so "from backend.xxx" works from any clone path
+_root = Path(__file__).resolve().parent.parent.parent
+if str(_root) not in sys.path:
+    sys.path.insert(0, str(_root))
 
 import httpx
 import os
